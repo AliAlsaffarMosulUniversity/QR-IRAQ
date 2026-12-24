@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="lapis">#143f94</color>
+  <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/lapis</item>
+    <item name="android:statusBarColor">@color/lapis</item>
+    <item name="android:navigationBarColor">#000000</item>
+    <item name="android:colorPrimary">@color/lapis</item>
+    <item name="android:colorAccent">#1b52b8</item>
+  </style>
+</resources>
