@@ -1,2 +1,6 @@
 *.jks
 *.pass
+desktop/node_modules/
+desktop/dist/
+desktop/web/
+desktop/icon.png

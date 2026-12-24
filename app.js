@@ -5,6 +5,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const KEY = "qriraq-log", MAX = 500;
+const DESK = /Electron/.test(navigator.userAgent), PHONE = /Android|iPhone|iPad/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const APP = window.QRNative || null;               // موجود داخل تطبيق أندرويد فقط
 let log = store.get(KEY, []); if (!Array.isArray(log)) log = [];
 const save = () => store.set(KEY, log);
@@ -65,13 +66,14 @@ function web(s, shown){
 
 /* ========== الكاميرا ========== */
 const cam = $("cam"), scan = $("scan"), frame = $("frame");
-let stream = null, track = null, facing = "environment", running = false, paused = false, busy = false, want = false, seq = 0, native = null;
+let stream = null, track = null, facing = "environment", camId = store.get("qriraq-dev", ""), running = false, paused = false, busy = false, want = false, seq = 0, native = null;
 const cv = document.createElement("canvas"), cx = cv.getContext("2d", {willReadFrequently:true});
 
 (async () => { try { if ("BarcodeDetector" in window && (await BarcodeDetector.getSupportedFormats()).includes("qr_code")) native = new BarcodeDetector({formats:["qr_code"]}); } catch {} })();
 
+const HINT = PHONE ? "ضع الرمز داخل الإطار" : "قرّب الرمز من كاميرا الحاسوب حتى يملأ الإطار";
 const FAIL = {
-  NotAllowedError:"الكاميرا غير مسموح بها. اسمح بها من " + (APP ? "إعدادات التطبيق في هاتفك" : "إعدادات المتصفح لهذا الموقع") + "، ثم اضغط الزر.",
+  NotAllowedError:"الكاميرا غير مسموح بها. اسمح بها من " + (APP ? "إعدادات التطبيق في هاتفك" : DESK ? "إعدادات الخصوصية في ويندوز" : "إعدادات المتصفح لهذا الموقع") + "، ثم اضغط الزر.",
   NotFoundError:"لا توجد كاميرا في هذا الجهاز. يمكنك المسح من صورة.",
   NotReadableError:"الكاميرا مشغولة في تطبيق آخر. أغلقه ثم حاول مرة أخرى."
 };
@@ -80,20 +82,20 @@ async function start(){
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw {name:"NoApi"};
     release();
-    const s = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:facing}, width:{ideal:1920}, height:{ideal:1080}}});
+    const s = await navigator.mediaDevices.getUserMedia({audio:false, video:{...(PHONE ? {facingMode:{ideal:facing}} : camId ? {deviceId:{ideal:camId}} : {}), width:{ideal:1920}, height:{ideal:1080}}});
     if (my !== seq || !want) { s.getTracks().forEach(t => t.stop()); return; }
     stream = s; track = s.getVideoTracks()[0]; cam.srcObject = s;
     track.onended = () => { if (track && track.readyState === "ended" && running) { stop(); idle("توقفت الكاميرا. اضغط الزر لتشغيلها من جديد."); } };
     cam.hidden = false; await cam.play();
     if (my !== seq) return;
     const set = track.getSettings?.() || {}, cap = track.getCapabilities?.() || {};
-    cam.classList.toggle("me", set.facingMode ? set.facingMode === "user" : !/Android|iPhone|iPad/i.test(navigator.userAgent));
+    cam.classList.toggle("me", set.facingMode ? set.facingMode === "user" : !PHONE);
     $("torch").hidden = !cap.torch; $("zoom").hidden = !(cap.zoom && cap.zoom.max >= 2);
     press("torch", false); press("zoom", false);
     track.applyConstraints?.({advanced:[{focusMode:"continuous"}]}).catch(() => {});
     navigator.mediaDevices.enumerateDevices().then(d => { $("flip").hidden = d.filter(x => x.kind === "videoinput").length < 2; }).catch(() => {});
     $("stop").hidden = false; $("idle").hidden = true; scan.classList.add("live");
-    say("ضع الرمز داخل الإطار"); store.set("qriraq-cam", true);
+    camId = set.deviceId || camId; say(HINT); store.set("qriraq-cam", true);
     running = true; paused = $("res").open; loop(my);
   } catch (e) {
     if (my !== seq) return;
@@ -146,7 +148,7 @@ async function fromImage(file){
       await new Promise(r => setTimeout(r));
     }
   } catch { bad = true; }
-  URL.revokeObjectURL(url); busy = false; say(running ? "ضع الرمز داخل الإطار" : "");
+  URL.revokeObjectURL(url); busy = false; say(running ? HINT : "");
   if (hit) found(hit, false); else toast(bad ? "تعذّر فتح الصورة. جرّب صورة أخرى." : "لم نجد رمز QR في الصورة. جرّب صورة أوضح.");
 }
 
@@ -175,7 +177,7 @@ function show(it){
   }
   const g = $("rGo"); g.hidden = !p.go; if (p.go) { g.href = p.go; g.textContent = p.goL; if (p.web) g.target = "_blank"; else g.removeAttribute("target"); } else g.removeAttribute("href");
   $("rCopy").textContent = p.copyL || "نسخ"; $("rCopy").onclick = () => copy(p.copy || it.r);
-  $("rShare").hidden = !APP && !navigator.share; $("rShare").onclick = () => APP ? APP.share(p.type === "url" ? p.go : it.r) : navigator.share(p.type === "url" ? {url:p.go} : {text:it.r}).catch(() => {});
+  $("rShare").hidden = !APP && (DESK || !navigator.share); $("rShare").onclick = () => APP ? APP.share(p.type === "url" ? p.go : it.r) : navigator.share(p.type === "url" ? {url:p.go} : {text:it.r}).catch(() => {});
   favBtn(); if (!$("res").open) $("res").showModal(); $("rT").tabIndex = -1; $("rT").focus();
 }
 function favBtn(){ press("rFav", cur.f); $("rFav").textContent = cur.f ? "في المفضلة" : "إضافة إلى المفضلة"; }
@@ -227,9 +229,16 @@ let tt; function toast(t, undo){
 const wide = matchMedia("(min-width:900px)");
 function go(tab){ document.querySelector("main").dataset.tab = tab; document.querySelectorAll("[data-go]").forEach(b => b.dataset.go === tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")); if (!$("res").open) paused = tab !== "scan" && !wide.matches; }
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
-$("start").onclick = start;
+frame.onclick = () => { if (!running && !$("start").disabled) start(); };   // الضغط على المربع كله يشغّل الكاميرا
 $("stop").onclick = () => { stop(); idle("الكاميرا متوقفة."); store.set("qriraq-cam", false); };
-$("flip").onclick = () => { facing = facing === "user" ? "environment" : "user"; start(); };
+$("flip").onclick = async () => {
+  if (PHONE) facing = facing === "user" ? "environment" : "user";
+  else {                                          // الحاسوب: الانتقال إلى الكاميرا التالية
+    const d = (await navigator.mediaDevices.enumerateDevices()).filter(x => x.kind === "videoinput");
+    camId = d[(d.findIndex(x => x.deviceId === camId) + 1) % d.length]?.deviceId || ""; store.set("qriraq-dev", camId);
+  }
+  start();
+};
 const adv = (id, on, off) => async () => { const v = $(id).getAttribute("aria-pressed") !== "true"; try { await track.applyConstraints({advanced:[v ? on : off]}); press(id, v); } catch { toast("هذه الميزة غير متاحة في كاميرتك."); } };
 $("torch").onclick = adv("torch", {torch:true}, {torch:false});
 $("zoom").onclick = adv("zoom", {zoom:2}, {zoom:1});
@@ -251,4 +260,4 @@ draw();
 if (APP) { if (store.get("qriraq-cam", false)) start(); }
 else if (store.get("qriraq-cam", false)) navigator.permissions?.query({name:"camera"}).then(p => { if (p.state === "granted") start(); }).catch(() => {});
 window.appBack = () => { if ($("res").open) { $("res").close(); return true; } if (!wide.matches && document.querySelector("main").dataset.tab !== "scan") { go("scan"); return true; } return false; };
-if (!APP && "serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+if (!APP && !DESK && "serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

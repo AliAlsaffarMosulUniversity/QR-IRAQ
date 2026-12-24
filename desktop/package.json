@@ -1,0 +1,36 @@
+{
+  "name": "qr-iraq",
+  "productName": "QR-IRAQ",
+  "version": "1.2.0",
+  "description": "QR-IRAQ - QR code scanner",
+  "author": "Ali Alsaffar",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "prebuild": "node copy.js",
+    "build": "electron-builder --win dir --x64 && node setup.js",
+    "start": "node copy.js && electron ."
+  },
+  "build": {
+    "appId": "io.github.alialsaffar.qriraq",
+    "files": [
+      "main.js",
+      "web/**"
+    ],
+    "electronLanguages": [
+      "ar",
+      "en-US"
+    ],
+    "compression": "maximum",
+    "win": {
+      "icon": "icon.png",
+      "signAndEditExecutable": true,
+      "target": "dir"
+    },
+    "publish": null
+  },
+  "devDependencies": {
+    "electron": "^39.8.10",
+    "electron-builder": "^26.18.0"
+  }
+}
