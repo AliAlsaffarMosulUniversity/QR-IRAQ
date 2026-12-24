@@ -74,11 +74,10 @@ nav{flex:none;display:grid;grid-template-columns:1fr 1fr;background:var(--bg);bo
 /* توقيع المصمم: ذهب لامع */
 footer{position:relative;flex:none;display:flex;align-items:center;justify-content:center;gap:14px;padding:3px 12px calc(3px + env(safe-area-inset-bottom));background:#0a2257;z-index:2}
 footer::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,#8a5a10,#f9dd8b,#fffbe8,#f9dd8b,#8a5a10)}
-footer span,footer a{display:flex;align-items:center;min-height:44px;font:700 18px/1.7 Kufi,Plex,sans-serif;text-decoration:none;color:#f6cf6b;filter:drop-shadow(0 1px 0 #00000080) drop-shadow(0 0 7px #f3b23e73)}
-@supports ((-webkit-background-clip:text) or (background-clip:text)){footer span,footer a{color:transparent;background:linear-gradient(105deg,#e2a838 0 30%,#f9dd8b 42%,#fffdf0 50%,#f9dd8b 58%,#e2a838 70% 100%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:gold 4s linear infinite}}
-footer a{font-size:19px;letter-spacing:.5px}
+footer span{display:flex;align-items:center;min-height:44px;font:700 19px/1.7 Kufi,Plex,sans-serif;color:#f6cf6b;filter:drop-shadow(0 1px 0 #00000080) drop-shadow(0 0 7px #f3b23e73)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){footer span{color:transparent;background:linear-gradient(105deg,#e2a838 0 30%,#f9dd8b 42%,#fffdf0 50%,#f9dd8b 58%,#e2a838 70% 100%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:gold 4s linear infinite}}
 @keyframes gold{from{background-position:125% 0}to{background-position:-41.7% 0}}
-@media(max-width:380px){footer span{font-size:16px}footer a{font-size:17px}}
+@media(max-width:380px){footer span{font-size:17px}}
 nav button{height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:var(--mut);font-size:14px;font-weight:600}
 nav [aria-current]{color:var(--link);box-shadow:inset 0 3px var(--ochre)}
 
@@ -111,4 +110,4 @@ dl{margin:0 0 12px}dl div{display:flex;align-items:center;gap:10px;min-height:44
 }
 @media(max-height:560px){.scan{gap:8px;padding:8px}.idle p{font-size:15px}.tools button{min-height:48px}}
 @media(max-width:380px){.tools button{min-width:62px;font-size:13px}.idle p{font-size:15px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.beam{top:50%}footer span,footer a{background-position:50% 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.beam{top:50%}footer span{background-position:50% 0}}
