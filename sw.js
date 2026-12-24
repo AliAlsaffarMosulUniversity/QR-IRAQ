@@ -1,4 +1,4 @@
-const CACHE = "qr-iraq-v5";
+const CACHE = "qr-iraq-v6";
 const FILES = ["./", "index.html", "style.css", "app.js", "jsqr.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png",
   ...["noto-kufi-arabic-arabic-700", "noto-kufi-arabic-latin-700", "ibm-plex-sans-arabic-arabic-400", "ibm-plex-sans-arabic-latin-400", "ibm-plex-sans-arabic-arabic-600", "ibm-plex-sans-arabic-latin-600"].map(f => `fonts/${f}-normal.woff2`)];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));

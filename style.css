@@ -19,7 +19,7 @@ button svg,.kind svg,.ic svg{width:24px;height:24px;fill:none;stroke:currentColo
 header{flex:none;display:flex;align-items:center;gap:11px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:var(--lapis2);color:#fff;z-index:2}
 header h1{font-size:21px;flex:1;text-align:right}
 header img{border-radius:9px;display:block}
-#install{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#fff;color:var(--lapis2);font-weight:600;font-size:15px}#install svg{width:20px}
+#install{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#fff;color:var(--lapis2);font-weight:600;font-size:15px}#install svg{width:20px}#install:hover{background:#dfe9ff}
 main{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
 main>*{grid-area:1/1}
 main[data-tab=scan] .log,main[data-tab=log] .scan{visibility:hidden}
@@ -88,7 +88,8 @@ dialog::backdrop{background:rgba(6,18,48,.55)}
 .x{position:absolute;top:12px;left:12px;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:var(--soft)}
 .kind{display:flex;align-items:center;gap:8px;min-height:24px;color:var(--link);font-weight:600;padding-left:52px}
 #rT{margin:10px 0 4px;font-size:25px;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:right}
-#rT:focus{outline:0}
+#rT:focus,#hT:focus{outline:0}
+#hT{margin:10px 0 4px;font-size:23px}#hL{margin:0 0 18px;padding-inline-start:24px;font-size:17px}#hL li{padding:5px 0}#hL b{unicode-bidi:isolate}#how .big{width:100%}
 .raw{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:15px;line-height:1.6;max-height:9.6em;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;unicode-bidi:plaintext;text-align:start}
 .raw.l{direction:ltr;text-align:left}
 dl{margin:0 0 12px}dl div{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line)}dt{color:var(--mut);flex:none;width:7em}dd{margin:0;font-weight:600;overflow-wrap:anywhere;unicode-bidi:plaintext}

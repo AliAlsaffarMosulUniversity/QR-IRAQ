@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="QR-IRAQ">
 <link rel="stylesheet" href="style.css">
+<script>addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.askInstall=e})</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -95,6 +96,14 @@
   <a class="big" id="rGo" rel="noopener noreferrer"></a>
   <div class="row"><button id="rCopy" type="button">نسخ</button><button id="rShare" type="button" hidden>مشاركة</button><button id="rFav" type="button" aria-pressed="false">إضافة إلى المفضلة</button></div>
   <button class="again" id="rAgain" type="button">مسح رمز آخر</button>
+</dialog>
+
+<dialog id="how" aria-labelledby="hT">
+  <button class="x" id="hX" type="button" aria-label="إغلاق"><svg><use href="#i-x"/></svg></button>
+  <div class="kind"><svg><use href="#i-down"/></svg><span>تثبيت التطبيق</span></div>
+  <h2 id="hT" tabindex="-1"></h2>
+  <ol id="hL"></ol>
+  <button class="big" id="hOk" type="button">فهمت</button>
 </dialog>
 
 <div id="toast" role="status"><span></span><button type="button" hidden>تراجع</button></div>

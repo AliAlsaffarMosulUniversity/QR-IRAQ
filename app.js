@@ -78,7 +78,7 @@ const FAIL = {
   NotReadableError:"الكاميرا مشغولة في تطبيق آخر. أغلقه ثم حاول مرة أخرى."
 };
 async function start(){
-  want = true; const my = ++seq; $("start").disabled = true;
+  want = true; const my = ++seq; $("start").disabled = true; say("اسمح باستخدام الكاميرا إذا سألك المتصفح");
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw {name:"NoApi"};
     release();
@@ -250,14 +250,30 @@ addEventListener("dragleave", e => { if (!e.relatedTarget) scan.classList.remove
 addEventListener("drop", e => { e.preventDefault(); scan.classList.remove("drop"); const f = e.dataTransfer.files[0]; if (f) fromImage(f); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) { if (running) { release(); seq++; } } else if (want && !running) start(); });
 
-let ask = null;
-addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; $("install").hidden = false; });
-addEventListener("appinstalled", () => { $("install").hidden = true; });
-$("install").onclick = async () => { if (!ask) return; ask.prompt(); await ask.userChoice.catch(() => {}); ask = null; $("install").hidden = true; };
+/* ========== التثبيت على الحاسوب والهاتف ========== */
+const installed = matchMedia("(display-mode: standalone), (display-mode: window-controls-overlay)");
+const showInstall = () => { $("install").hidden = !!APP || DESK || installed.matches || navigator.standalone === true; };
+showInstall(); installed.addEventListener?.("change", showInstall);
+addEventListener("appinstalled", () => { window.askInstall = null; $("install").hidden = true; toast(PHONE ? "ثُبّت التطبيق. تجده في شاشة هاتفك." : "ثُبّت التطبيق. تجده بين برامج حاسوبك."); });
+$("install").onclick = async () => {
+  const ask = window.askInstall;
+  if (ask) { window.askInstall = null; try { ask.prompt(); await ask.userChoice; } catch {} return; }
+  // المتصفح لم يعرض نافذة التثبيت: نشرح الخطوات المناسبة له
+  const u = navigator.userAgent, ios = /iPhone|iPad/.test(u) || (PHONE && /Macintosh/.test(u)), menu = ["افتح قائمة المتصفح من أعلى الصفحة.", "اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».", "اضغط «تثبيت»."];
+  const [t, l] = ios ? ["التثبيت على آيفون وآيباد", ["اضغط زر المشاركة في المتصفح.", "اختر «إضافة إلى الشاشة الرئيسية».", "اضغط «إضافة»."]]
+    : PHONE ? ["التثبيت على الهاتف", menu]
+    : /Firefox/.test(u) ? ["متصفحك لا يدعم التثبيت", ["افتح هذا الموقع في متصفح كروم أو إيدج.", "اضغط زر «تثبيت التطبيق» مرة أخرى.", "يمكنك المسح من هنا أيضاً دون تثبيت."]]
+    : /Edg\//.test(u) ? ["التثبيت من متصفح إيدج", ["إذا كان التطبيق مثبتاً، فافتحه من قائمة ابدأ.", "وإلا فافتح قائمة المتصفح (النقاط الثلاث) واختر «التطبيقات».", "اختر «تثبيت هذا الموقع كتطبيق»."]]
+    : /Chrome\//.test(u) ? ["التثبيت من متصفح كروم", ["إذا كان التطبيق مثبتاً، فافتحه من قائمة ابدأ.", "وإلا فاضغط أيقونة التثبيت في آخر شريط العنوان.", "اضغط «تثبيت»."]]
+    : ["التثبيت على ماك", ["افتح قائمة «ملف» في سفاري.", "اختر «إضافة إلى Dock».", "اضغط «إضافة»."]];
+  $("hT").textContent = t; $("hL").replaceChildren(...l.map(x => el("li", "", x))); $("how").showModal(); $("hT").focus();
+};
+$("hX").onclick = $("hOk").onclick = () => $("how").close();
+$("how").addEventListener("click", e => { if (e.target === $("how")) $("how").close(); });
 
 draw();
 // من سمح بالكاميرا سابقاً تفتح له مباشرة
 if (APP) { if (store.get("qriraq-cam", false)) start(); }
 else if (store.get("qriraq-cam", false)) navigator.permissions?.query({name:"camera"}).then(p => { if (p.state === "granted") start(); }).catch(() => {});
-window.appBack = () => { if ($("res").open) { $("res").close(); return true; } if (!wide.matches && document.querySelector("main").dataset.tab !== "scan") { go("scan"); return true; } return false; };
+window.appBack = () => { if ($("how").open) { $("how").close(); return true; } if ($("res").open) { $("res").close(); return true; } if (!wide.matches && document.querySelector("main").dataset.tab !== "scan") { go("scan"); return true; } return false; };
 if (!APP && !DESK && "serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
