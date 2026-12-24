@@ -69,7 +69,9 @@ main[data-tab=scan] .log,main[data-tab=log] .scan{visibility:hidden}
 .none{padding:36px 8px;text-align:center;color:var(--mut)}
 .end{margin-top:22px;text-align:center;color:var(--mut);font-size:14px}.end p{margin:6px 0}
 #clear{min-height:44px;padding:0 20px;border:1.5px solid var(--line);border-radius:12px;background:none;color:var(--ink);font-weight:600}
-nav{flex:none;display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:2}
+nav{flex:none;display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-top:1px solid var(--line);z-index:2}
+footer{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;padding-bottom:env(safe-area-inset-bottom);background:var(--lapis2);color:#fff;font-size:14.5px;font-weight:600;z-index:2}
+footer a{display:flex;align-items:center;min-height:40px;padding:0 8px;color:var(--ochre);text-decoration:none}
 nav button{height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:var(--mut);font-size:14px;font-weight:600}
 nav [aria-current]{color:var(--link);box-shadow:inset 0 3px var(--ochre)}
 
@@ -90,7 +92,7 @@ dl{margin:0 0 12px}dl div{display:flex;align-items:center;gap:10px;min-height:44
 .row button,.again{min-height:48px;padding:4px 8px;border:1.5px solid var(--line);border-radius:12px;background:none;font-weight:600;font-size:15px;line-height:1.35}
 .row [aria-pressed=true]{background:var(--soft);border-color:var(--link)}
 .again{width:100%;margin-top:8px;border:0;color:var(--link);font-size:16px}
-#toast{position:fixed;inset-inline:16px;bottom:calc(var(--nav) + 18px + env(safe-area-inset-bottom));width:fit-content;margin:auto;display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 18px;border-radius:12px;background:#0e1f40;color:#fff;font-weight:600;opacity:0;visibility:hidden;transition:.2s;z-index:5}
+#toast{position:fixed;inset-inline:16px;bottom:calc(var(--nav) + 58px + env(safe-area-inset-bottom));width:fit-content;margin:auto;display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 18px;border-radius:12px;background:#0e1f40;color:#fff;font-weight:600;opacity:0;visibility:hidden;transition:.2s;z-index:5}
 #toast.on{opacity:1;visibility:visible}#toast button{min-height:44px;border:0;background:none;color:var(--ochre);font-weight:600}
 .drop .frame{outline:3px dashed #fff;outline-offset:14px}
 
